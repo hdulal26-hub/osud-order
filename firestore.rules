@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSeller() {
+      return request.auth != null
+        && request.auth.token.email == 'hdulal26@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+    match /medicines/{id} {
+      allow read: if request.auth != null;
+      allow write: if isSeller();
+    }
+    match /orders/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.buyerUid == request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow read: if request.auth != null
+        && (resource.data.buyerUid == request.auth.uid || isSeller());
+      allow update: if isSeller();
+    }
+  }
+}
