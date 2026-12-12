@@ -1,0 +1,14 @@
+:root{--bg:#f6f7f5;--card:#fff;--ink:#1c2a25;--line:#dde4e0;--acc:#0f7a5c}
+@media(prefers-color-scheme:dark){:root{--bg:#111816;--card:#19231f;--ink:#e8f0ec;--line:#2b3a34;--acc:#2fb88f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans Bengali",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0}
+.n{flex:1;min-width:0}.q{width:80px}
+input,select{padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;min-width:0;width:100%}
+.row select{width:70px}
+.btn{padding:10px 14px;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:#fff;font:inherit;font-weight:600;cursor:pointer;margin:6px 6px 0 0}
+.btn.alt{background:transparent;color:var(--acc)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.hint{color:#62736c;font-size:14px}
