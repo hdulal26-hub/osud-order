@@ -29,13 +29,13 @@ module.exports = async (req, res) => {
     const snap = await admin.firestore().doc("orders/" + orderId).get();
     if (!snap.exists) return res.status(404).json({ error: "order not found" });
     const o = snap.data();
-    const isSeller = user.email === process.env.SELLER_EMAIL && user.email_verified;
+    const isSeller = user.email === process.env.SELLER_EMAIL;
 
     if (event === "new" && o.buyerUid === user.uid && o.status === "pending") {
       const body = `নতুন অর্ডার — ${o.buyerName || o.buyerEmail}\n\n` +
         o.items.map((i, k) => `${k + 1}. ${i.name} — ${i.qty} পিস`).join("\n") +
         `\n\nঅ্যাপে গিয়ে কনফার্ম করুন।`;
-      await sendMail(process.env.SELLER_NOTIFY_EMAIL || process.env.SELLER_EMAIL, "নতুন ঔষধ অর্ডার", body);
+      if (process.env.SELLER_NOTIFY_EMAIL) await sendMail(process.env.SELLER_NOTIFY_EMAIL, "নতুন ঔষধ অর্ডার", body);
       await sendWhatsApp(process.env.SELLER_WHATSAPP, body);
       return res.json({ ok: true });
     }
@@ -43,7 +43,8 @@ module.exports = async (req, res) => {
       const body = "🧾 আপনার ঔষধের রিসিট\n\n" +
         o.lines.map((l, k) => `${k + 1}. ${l.name}` + (l.qty ? ` — ${l.qty} পিস × ${money(l.price)} = ${money(l.total)}` : " — দেওয়া হয়নি")).join("\n") +
         `\n\nসাবটোটাল: ${money(o.subtotal)}\nডিসকাউন্ট: −${money(o.discount)}\nসর্বমোট: ${money(o.total)}`;
-      await sendMail(o.buyerEmail, "ঔষধের রিসিট", body);
+      const to = o.buyerEmail.endsWith("@osud.app") ? process.env.BUYER_NOTIFY_EMAIL : o.buyerEmail;
+      if (to) await sendMail(to, "ঔষধের রিসিট", body);
       return res.json({ ok: true });
     }
     res.status(403).json({ error: "not allowed" });
